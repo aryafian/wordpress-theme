@@ -25,7 +25,7 @@ function fc_register_content_types() {
 				'all_items'          => __( 'Semua Pelatihan', 'fresh-consultant' ),
 			),
 			'public'        => true,
-			'has_archive'   => false,
+			'has_archive'   => 'pelatihan',
 			'rewrite'       => array(
 				'slug'       => 'pelatihan',
 				'with_front' => false,

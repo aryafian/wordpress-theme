@@ -77,13 +77,7 @@ function fc_has_active_filters( $filters ) {
  * Page the listing form submits to.
  */
 function fc_listing_action_url() {
-	if ( is_tax( array_values( fc_filter_taxonomies() ) ) ) {
-		$link = get_term_link( get_queried_object() );
-		if ( ! is_wp_error( $link ) ) {
-			return $link;
-		}
-	}
-	return home_url( '/' );
+	return fc_training_archive_url();
 }
 
 /**

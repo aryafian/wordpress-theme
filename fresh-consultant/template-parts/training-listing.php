@@ -12,7 +12,7 @@ $has_filter = fc_has_active_filters( $filters );
 $action_url = fc_listing_action_url();
 $base_url   = fc_listing_base_url( $filters );
 $sections   = fc_listing_sections( $filters );
-$hero_url   = fc_hero_image_url();
+$hero_url   = fc_page_hero_image( 'pelatihan' );
 
 $eyebrow = fc_mod( 'hero_eyebrow' );
 $heading = fc_mod( 'hero_title' );
@@ -30,7 +30,7 @@ $filter_selects = array(
 );
 ?>
 
-<section class="fc-hero <?php echo $hero_url ? 'fc-hero--has-image' : ''; ?>"<?php echo $hero_url ? ' style="--fc-hero-bg: url(' . esc_url( $hero_url ) . ');"' : ''; ?>>
+<section class="fc-hero fc-hero--ratio <?php echo $hero_url ? 'fc-hero--has-image' : ''; ?>"<?php echo $hero_url ? ' style="--fc-hero-bg: url(' . esc_url( $hero_url ) . ');"' : ''; ?>>
 	<div class="fc-hero__scrim" aria-hidden="true"></div>
 	<div class="fc-container">
 		<div class="fc-hero__content">

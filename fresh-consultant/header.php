@@ -8,10 +8,11 @@
 defined( 'ABSPATH' ) || exit;
 
 $is_overlay = is_front_page()
+	|| is_post_type_archive( 'pelatihan' )
 	|| is_tax( array( 'jenis_sertifikasi', 'kategori_pelatihan', 'metode_pelatihan', 'lokasi_pelatihan' ) )
 	|| is_home()
-	|| is_archive()
-	|| ( is_page() && ! is_page_template( 'page-templates/pendaftaran.php' ) );
+	|| is_category( 'aktivitas' )
+	|| is_page( array( 'tentang-kami', 'kontak' ) );
 $cta_url    = fc_cta_url();
 ?>
 <!doctype html>

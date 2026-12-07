@@ -1,35 +1,48 @@
 <?php
 /**
- * Main blog / archive fallback template.
+ * Main blog / archive template with 4:2 hero banner for Artikel and Aktivitas.
  *
  * @package FreshConsultant
  */
 
 get_header();
-$hero_url = fc_hero_image_url();
-$eyebrow  = is_category( 'aktivitas' ) ? __( 'Dokumentasi Kegiatan', 'fresh-consultant' ) : __( 'Wawasan & Informasi', 'fresh-consultant' );
+
+$is_aktivitas = is_category( 'aktivitas' );
+$is_hero_page = is_home() || $is_aktivitas;
+$hero_slug    = $is_aktivitas ? 'aktivitas' : 'artikel';
+$hero_url     = $is_hero_page ? fc_page_hero_image( $hero_slug ) : '';
+
+if ( is_home() && ! is_front_page() ) {
+	$page_title = single_post_title( '', false );
+} elseif ( is_category() ) {
+	$page_title = single_cat_title( '', false );
+} elseif ( is_archive() ) {
+	$page_title = get_the_archive_title();
+} else {
+	$page_title = __( 'Artikel', 'fresh-consultant' );
+}
 ?>
-<section class="fc-hero fc-hero--has-image" style="--fc-hero-bg: url(<?php echo esc_url( $hero_url ); ?>);">
-	<div class="fc-hero__scrim" aria-hidden="true"></div>
-	<div class="fc-container">
-		<div class="fc-hero__content">
-			<p class="fc-hero__eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
-			<h1 class="fc-hero__title">
-				<?php
-				if ( is_home() && ! is_front_page() ) {
-					single_post_title();
-				} elseif ( is_category() ) {
-					single_cat_title();
-				} elseif ( is_archive() ) {
-					the_archive_title();
-				} else {
-					esc_html_e( 'Artikel', 'fresh-consultant' );
-				}
-				?>
-			</h1>
+
+<?php if ( $is_hero_page ) : ?>
+	<section class="fc-hero fc-hero--ratio fc-hero--has-image" style="--fc-hero-bg: url('<?php echo esc_url( $hero_url ); ?>');">
+		<div class="fc-hero__scrim" aria-hidden="true"></div>
+		<div class="fc-container">
+			<div class="fc-hero__content">
+				<p class="fc-hero__eyebrow"><?php echo esc_html( fc_mod( 'company_name' ) ); ?></p>
+				<h1 class="fc-hero__title"><?php echo esc_html( $page_title ); ?></h1>
+			</div>
 		</div>
-	</div>
-</section>
+	</section>
+<?php else : ?>
+	<section class="fc-page-header">
+		<div class="fc-container">
+			<h1 class="fc-page-header__title"><?php echo wp_kses_post( $page_title ); ?></h1>
+			<?php if ( is_archive() && get_the_archive_description() ) : ?>
+				<div class="fc-page-header__desc"><?php the_archive_description(); ?></div>
+			<?php endif; ?>
+		</div>
+	</section>
+<?php endif; ?>
 
 <section class="fc-page-section">
 	<div class="fc-container">

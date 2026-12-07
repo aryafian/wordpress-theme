@@ -80,33 +80,7 @@ function fc_cta_url() {
 }
 
 function fc_training_archive_url() {
-	return home_url( '/' );
-}
-
-/**
- * Hero image URL per page/context, falling back to the matching bundled hero image.
- */
-function fc_hero_image_url() {
-	if ( is_page() && has_post_thumbnail() ) {
-		return get_the_post_thumbnail_url( get_the_ID(), 'full' );
-	}
-	if ( is_front_page() || is_tax() ) {
-		$custom = absint( fc_mod( 'hero_image' ) );
-		return $custom ? wp_get_attachment_image_url( $custom, 'full' ) : FC_URI . '/assets/images/hero-beranda.jpg';
-	}
-	if ( is_page( 'tentang-kami' ) ) {
-		return FC_URI . '/assets/images/hero-tentang.jpg';
-	}
-	if ( is_page( 'kontak' ) ) {
-		return FC_URI . '/assets/images/hero-kontak.jpg';
-	}
-	if ( is_category( 'aktivitas' ) ) {
-		return FC_URI . '/assets/images/hero-aktivitas.jpg';
-	}
-	if ( is_home() || is_archive() ) {
-		return FC_URI . '/assets/images/hero-artikel.jpg';
-	}
-	return FC_URI . '/assets/images/hero-beranda.jpg';
+	return get_post_type_archive_link( 'pelatihan' );
 }
 
 /**
@@ -124,15 +98,12 @@ function fc_menu_fallback( $args ) {
 	}
 
 	$children = array();
-	foreach ( get_terms( array( 'taxonomy' => 'jenis_sertifikasi', 'hide_empty' => false, 'orderby' => 'term_id' ) ) as $term ) {
+	foreach ( get_terms( array( 'taxonomy' => 'jenis_sertifikasi', 'hide_empty' => false ) ) as $term ) {
 		if ( ! is_wp_error( $term ) ) {
-			$term_link = get_term_link( $term );
-			if ( ! is_wp_error( $term_link ) ) {
-				$children[] = array( $term->name, $term_link );
-			}
+			$children[] = array( $term->name, add_query_arg( 'jenis', $term->slug, fc_training_archive_url() ) . '#' . $term->slug );
 		}
 	}
-	$items[] = array( __( 'Pelatihan', 'fresh-consultant' ), '', is_singular( 'pelatihan' ) || is_tax( array( 'jenis_sertifikasi', 'kategori_pelatihan', 'metode_pelatihan', 'lokasi_pelatihan' ) ), $children );
+	$items[] = array( __( 'Pelatihan', 'fresh-consultant' ), fc_training_archive_url(), is_post_type_archive( 'pelatihan' ) || is_singular( 'pelatihan' ) || is_tax(), $children );
 
 	$posts_page = (int) get_option( 'page_for_posts' );
 	if ( $posts_page ) {
@@ -155,26 +126,18 @@ function fc_menu_fallback( $args ) {
 	echo '<ul class="' . esc_attr( $class ) . '">';
 	foreach ( $items as $item ) {
 		list( $label, $url, $current, $subs ) = $item;
-		if ( $is_footer && '' === $url && $subs ) {
-			foreach ( $subs as $sub ) {
-				echo '<li class="menu-item"><a href="' . esc_url( $sub[1] ) . '">' . esc_html( $sub[0] ) . '</a></li>';
-			}
-			continue;
-		}
 		$has_sub = ! $is_footer && $subs;
 		$li      = 'menu-item' . ( $has_sub ? ' menu-item-has-children' : '' ) . ( $current ? ' current-menu-item' : '' );
-		echo '<li class="' . esc_attr( $li ) . '">';
-		if ( $has_sub && '' === $url ) {
-			echo '<button type="button" class="fc-nav__trigger" aria-expanded="false">' . esc_html( $label ) . fc_icon( 'chevron-down', 'fc-nav__trigger-icon' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		} else {
-			echo '<a href="' . esc_url( $url ) . '"' . ( $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
-		}
 		if ( $has_sub ) {
+			echo '<li class="' . esc_attr( $li ) . '"><button type="button" class="fc-nav__dropdown-btn" aria-expanded="false" data-nav-dropdown-btn><span>' . esc_html( $label ) . '</span>' . fc_icon( 'chevron-down', 'fc-nav__chevron' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo '<ul class="sub-menu">';
+			echo '<li class="menu-item"><a href="' . esc_url( $url ) . '">' . esc_html__( 'Semua Pelatihan', 'fresh-consultant' ) . '</a></li>';
 			foreach ( $subs as $sub ) {
 				echo '<li class="menu-item"><a href="' . esc_url( $sub[1] ) . '">' . esc_html( $sub[0] ) . '</a></li>';
 			}
 			echo '</ul>';
+		} else {
+			echo '<li class="' . esc_attr( $li ) . '"><a href="' . esc_url( $url ) . '"' . ( $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
 		}
 		echo '</li>';
 	}
@@ -338,6 +301,46 @@ function fc_pagination( $current, $total, $param, $base, $anchor, $label ) {
 	}
 
 	echo '</ul></nav>';
+}
+
+/**
+ * Hero image URL (4:2 banner) for main pages.
+ */
+function fc_page_hero_image( $slug = '' ) {
+	if ( '' === $slug ) {
+		if ( is_front_page() || is_post_type_archive( 'pelatihan' ) || is_tax() ) {
+			$slug = 'pelatihan';
+		} elseif ( is_category( 'aktivitas' ) ) {
+			$slug = 'aktivitas';
+		} elseif ( is_home() ) {
+			$slug = 'artikel';
+		} elseif ( is_page( 'tentang-kami' ) ) {
+			$slug = 'tentang';
+		} elseif ( is_page( 'kontak' ) ) {
+			$slug = 'kontak';
+		}
+	}
+
+	if ( 'pelatihan' === $slug ) {
+		$custom = absint( fc_mod( 'hero_image' ) );
+		if ( $custom ) {
+			return wp_get_attachment_image_url( $custom, 'full' );
+		}
+	}
+
+	$map = array(
+		'beranda'   => 'hero-beranda.jpg',
+		'pelatihan' => 'hero-pelatihan.jpg',
+		'tentang'   => 'hero-tentang.jpg',
+		'artikel'   => 'hero-artikel.jpg',
+		'aktivitas' => 'hero-aktivitas.jpg',
+		'kontak'    => 'hero-kontak.jpg',
+	);
+
+	if ( isset( $map[ $slug ] ) && file_exists( FC_DIR . '/assets/images/' . $map[ $slug ] ) ) {
+		return FC_URI . '/assets/images/' . $map[ $slug ];
+	}
+	return FC_URI . '/assets/images/hero-pelatihan.jpg';
 }
 
 /**

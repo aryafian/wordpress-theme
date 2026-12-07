@@ -42,34 +42,47 @@
 		window.addEventListener('scroll', onScroll, { passive: true });
 	}
 
-	/* Click-to-open dropdown for parent nav items (both button trigger and WP custom menus) */
-	document.querySelectorAll('.menu-item-has-children').forEach(function (item) {
-		const sub = item.querySelector(':scope > .sub-menu');
-		if (!sub) return;
-
-		let trigger = item.querySelector(':scope > .fc-nav__trigger');
-		if (!trigger) {
-			const link = item.querySelector(':scope > a');
-			if (!link) return;
-			trigger = document.createElement('button');
-			trigger.type = 'button';
-			trigger.className = 'fc-sub-toggle';
-			trigger.setAttribute('aria-expanded', 'false');
-			trigger.setAttribute('aria-label', 'Buka submenu ' + link.textContent.trim());
-			trigger.innerHTML = '<svg class="fc-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-			link.insertAdjacentElement('afterend', trigger);
+	/* Accessible dropdown toggles for parent nav items (click + keyboard) */
+	document.querySelectorAll('[data-desktop-nav] .menu-item-has-children, .fc-drawer__nav .menu-item-has-children').forEach(function (item) {
+		const dropdownBtn = item.querySelector(':scope > [data-nav-dropdown-btn]');
+		if (dropdownBtn) {
+			dropdownBtn.addEventListener('click', function () {
+				const open = item.classList.toggle('is-open');
+				dropdownBtn.setAttribute('aria-expanded', String(open));
+			});
+			item.addEventListener('keydown', function (e) {
+				if (e.key === 'Escape' && item.classList.contains('is-open')) {
+					item.classList.remove('is-open');
+					dropdownBtn.setAttribute('aria-expanded', 'false');
+					dropdownBtn.focus();
+				}
+			});
+			return;
 		}
 
-		trigger.addEventListener('click', function () {
+		const link = item.querySelector(':scope > a');
+		const sub = item.querySelector(':scope > .sub-menu');
+		if (!link || !sub || !item.closest('[data-desktop-nav]')) return;
+
+		const toggle = document.createElement('button');
+		toggle.type = 'button';
+		toggle.className = 'fc-sub-toggle';
+		toggle.setAttribute('aria-expanded', 'false');
+		toggle.setAttribute('aria-label', 'Buka submenu ' + link.textContent.trim());
+		toggle.innerHTML = '<svg class="fc-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+		link.insertAdjacentElement('afterend', toggle);
+
+		toggle.addEventListener('click', function () {
 			const open = item.classList.toggle('is-open');
-			trigger.setAttribute('aria-expanded', String(open));
+			toggle.setAttribute('aria-expanded', String(open));
 		});
 
 		item.addEventListener('keydown', function (e) {
 			if (e.key === 'Escape' && item.classList.contains('is-open')) {
 				item.classList.remove('is-open');
-				trigger.setAttribute('aria-expanded', 'false');
-				trigger.focus();
+				toggle.setAttribute('aria-expanded', 'false');
+				toggle.focus();
 			}
 		});
 	});
@@ -78,7 +91,7 @@
 		document.querySelectorAll('[data-desktop-nav] .menu-item-has-children.is-open').forEach(function (item) {
 			if (!item.contains(e.target)) {
 				item.classList.remove('is-open');
-				const btn = item.querySelector(':scope > .fc-nav__trigger, :scope > .fc-sub-toggle');
+				const btn = item.querySelector('[data-nav-dropdown-btn], .fc-sub-toggle');
 				if (btn) btn.setAttribute('aria-expanded', 'false');
 			}
 		});

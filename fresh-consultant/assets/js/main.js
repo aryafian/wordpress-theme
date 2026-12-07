@@ -4,32 +4,66 @@
 	const cfg = window.fcTheme || { ajaxUrl: '', i18n: {} };
 	const i18n = cfg.i18n || {};
 
+	function statusIconSvg(type, cls) {
+		const path = type === 'error'
+			? '<circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.4v.2"/>'
+			: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/>';
+		return '<svg class="fc-icon ' + cls + '" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+	}
+
 	function showToast(message, type) {
 		const region = document.querySelector('[data-toast-region]');
 		if (!region) return;
 
+		const kind = type === 'error' ? 'error' : 'success';
 		const toast = document.createElement('div');
-		toast.className = 'fc-toast fc-toast--' + (type === 'error' ? 'error' : 'success');
-		toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+		toast.className = 'fc-toast fc-toast--' + kind;
+		toast.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+		toast.insertAdjacentHTML('afterbegin', statusIconSvg(kind, 'fc-toast__icon'));
 
 		const text = document.createElement('span');
 		text.textContent = message;
+
+		const dismiss = function () {
+			toast.classList.remove('is-shown');
+			window.setTimeout(function () {
+				toast.remove();
+			}, 220);
+		};
 
 		const close = document.createElement('button');
 		close.type = 'button';
 		close.className = 'fc-toast__close';
 		close.setAttribute('aria-label', i18n.close || 'Tutup');
 		close.textContent = '\u00d7';
-		close.addEventListener('click', function () {
-			toast.remove();
-		});
+		close.addEventListener('click', dismiss);
 
 		toast.append(text, close);
 		region.appendChild(toast);
 
-		window.setTimeout(function () {
-			toast.remove();
-		}, 6000);
+		window.requestAnimationFrame(function () {
+			toast.classList.add('is-shown');
+		});
+
+		window.setTimeout(dismiss, 6000);
+	}
+
+	function setStatusAlert(statusEl, message, type) {
+		if (!statusEl) return;
+		statusEl.replaceChildren();
+		if (!message) return;
+
+		const kind = type === 'error' ? 'error' : 'success';
+		const box = document.createElement('div');
+		box.className = 'fc-alert fc-alert--' + kind;
+		box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+		box.insertAdjacentHTML('afterbegin', statusIconSvg(kind, 'fc-alert__icon'));
+
+		const p = document.createElement('p');
+		p.textContent = message;
+		box.appendChild(p);
+		statusEl.appendChild(box);
+		statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 	}
 
 	/* Sticky header: transparent at top on all pages, solid white on scroll */
@@ -540,9 +574,37 @@
 		goTo(0);
 	}
 
+	/* Scroll-reveal transition for page sections */
+	const revealTargets = document.querySelectorAll('.fc-home-section, .fc-training-section, .fc-detail-section, .fc-related, .fc-cta-band, .fc-register-card');
+	if (revealTargets.length && 'IntersectionObserver' in window) {
+		const revealObserver = new IntersectionObserver(
+			function (entries, obs) {
+				entries.forEach(function (entry) {
+					if (entry.isIntersecting) {
+						entry.target.classList.add('is-visible');
+						obs.unobserve(entry.target);
+					}
+				});
+			},
+			{ rootMargin: '0px 0px -40px 0px', threshold: 0.05 }
+		);
+		revealTargets.forEach(function (el) {
+			el.setAttribute('data-reveal', '');
+			revealObserver.observe(el);
+		});
+	}
+
 	/* Shared AJAX submit for both forms */
 	document.querySelectorAll('[data-ajax-form]').forEach(function (form) {
 		form.querySelectorAll('input, select, textarea').forEach(function (field) {
+			if (!field.name || field.type === 'hidden' || field.name === 'fc_website') return;
+
+			field.addEventListener('blur', function () {
+				if (field.hasAttribute('required') || String(field.value || '').trim() !== '') {
+					setFieldError(form, field.name, validateField(field));
+				}
+			});
+
 			field.addEventListener('input', function () {
 				if (field.getAttribute('aria-invalid') === 'true') {
 					setFieldError(form, field.name, validateField(field));
@@ -556,9 +618,12 @@
 
 			const statusEl = form.querySelector('[data-form-status]');
 			const submitBtn = form.querySelector('[data-submit-btn]');
-			if (statusEl) statusEl.innerHTML = '';
+			setStatusAlert(statusEl, '', 'success');
 
 			if (!validateScope(form, form)) {
+				const errMsg = i18n.validationSummary || 'Periksa kembali kolom yang ditandai merah sebelum mengirim.';
+				setStatusAlert(statusEl, errMsg, 'error');
+				showToast(errMsg, 'error');
 				// If a wizard field in an earlier step failed, jump to that step.
 				if (form._goToStep) {
 					const bad = form.querySelector('[aria-invalid="true"]');
@@ -583,10 +648,7 @@
 				const payload = await res.json();
 
 				if (payload.success) {
-					if (statusEl) {
-						statusEl.innerHTML = '<div class="fc-alert fc-alert--success" role="status"><p></p></div>';
-						statusEl.querySelector('p').textContent = payload.message;
-					}
+					setStatusAlert(statusEl, payload.message, 'success');
 					showToast(payload.message, 'success');
 					form.reset();
 					form.querySelectorAll('[aria-invalid="true"]').forEach(function (el) {
@@ -611,20 +673,14 @@
 							const stepEl = firstBad.closest('[data-step]');
 							if (stepEl) form._goToStep(Number(stepEl.getAttribute('data-step')) - 1);
 						}
-						firstBad.focus();
+						(firstBad._dropdownTrigger || firstBad).focus();
 					}
-					if (statusEl) {
-						statusEl.innerHTML = '<div class="fc-alert fc-alert--error" role="alert"><p></p></div>';
-						statusEl.querySelector('p').textContent = payload.message;
-					}
+					setStatusAlert(statusEl, payload.message, 'error');
 					showToast(payload.message, 'error');
 				}
 			} catch (err) {
 				const msg = i18n.networkError || 'Koneksi terputus. Silakan coba lagi.';
-				if (statusEl) {
-					statusEl.innerHTML = '<div class="fc-alert fc-alert--error" role="alert"><p></p></div>';
-					statusEl.querySelector('p').textContent = msg;
-				}
+				setStatusAlert(statusEl, msg, 'error');
 				showToast(msg, 'error');
 			} finally {
 				if (submitBtn) {

@@ -1,15 +1,18 @@
 :root {
-	--fc-navy: #04152f;
+	--fc-navy: #000d27;
+	--fc-navy-table: #18233a;
 	--fc-blue: #1850a8;
 	--fc-blue-hover: #123f87;
 	--fc-blue-soft: #eef3fb;
+	--fc-note-bg: #e2e9f1;
 	--fc-surface: #ffffff;
-	--fc-surface-alt: #f7f9fc;
+	--fc-surface-alt: #f9fafc;
+	--fc-surface-head: #f1f4f9;
 	--fc-ink: #111827;
 	--fc-ink-muted: #4b5563;
 	--fc-ink-on-dark: #ffffff;
 	--fc-ink-on-dark-muted: #cbd5e1;
-	--fc-border: #d8e1ee;
+	--fc-border: #e5eaf1;
 	--fc-border-control: rgba(17, 24, 39, 0.16);
 	--fc-error: #b91c1c;
 	--fc-error-bg: #fef2f2;
@@ -17,8 +20,8 @@
 	--fc-success-bg: #f0fdf4;
 	--fc-progress: #16a34a;
 
-	--fc-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-	--fc-font-heading: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--fc-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--fc-font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
 	--fc-radius-sm: 8px;
 	--fc-radius-md: 12px;
@@ -255,8 +258,14 @@ p {
 }
 
 .fc-header--solid {
+	background: transparent;
+	border-bottom: 1px solid transparent;
+}
+
+.fc-header--solid.is-scrolled {
 	background: #ffffff;
-	border-bottom: 1px solid var(--fc-border);
+	border-bottom-color: var(--fc-border);
+	box-shadow: 0 2px 12px rgba(4, 21, 47, 0.08);
 }
 
 .fc-header--overlay {
@@ -307,8 +316,20 @@ p {
 }
 
 .fc-logo__img {
-	max-height: 42px;
+	max-height: 44px;
 	width: auto;
+}
+
+.fc-logo__img--light {
+	display: none;
+}
+
+.fc-header--overlay:not(.is-scrolled) .fc-logo__img--dark {
+	display: none;
+}
+
+.fc-header--overlay:not(.is-scrolled) .fc-logo__img--light {
+	display: block;
 }
 
 .fc-logo__top {
@@ -615,7 +636,7 @@ p {
 .fc-hero__scrim {
 	position: absolute;
 	inset: 0;
-	background: linear-gradient(90deg, rgba(4, 21, 47, 0.88) 0%, rgba(4, 21, 47, 0.68) 58%, rgba(4, 21, 47, 0.45) 100%);
+	background: linear-gradient(90deg, rgba(4, 21, 47, 0.96) 0%, rgba(4, 21, 47, 0.92) 44%, rgba(4, 21, 47, 0.52) 72%, rgba(4, 21, 47, 0.42) 100%);
 }
 
 .fc-hero__content {
@@ -1143,8 +1164,8 @@ p {
 	gap: 10px;
 	padding: 10px 14px;
 	border-radius: var(--fc-radius-sm);
-	background: var(--fc-blue-soft);
-	color: var(--fc-blue);
+	background: var(--fc-note-bg);
+	color: #1e3a5f;
 	font-size: 0.9rem;
 	font-weight: 500;
 	margin-bottom: 20px;
@@ -1190,29 +1211,35 @@ p {
 }
 
 .fc-meta-strip {
-	background: var(--fc-surface-alt);
-	border-top: 1px solid var(--fc-border);
-	border-bottom: 1px solid var(--fc-border);
-	padding-block: 16px;
+	background: #f8f9fa;
+	border-top: 1px solid #eef1f6;
+	border-bottom: 1px solid #eef1f6;
+	padding-block: 18px;
 }
 
 .fc-meta-strip__grid {
-	display: grid;
-	grid-template-columns: 1fr;
-	gap: 12px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: flex-start;
+	gap: 16px 40px;
 }
 
 .fc-meta-item {
 	display: flex;
-	align-items: center;
-	gap: 10px;
-	font-size: 0.9375rem;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	font-size: 0.9rem;
 	font-weight: 600;
 	color: var(--fc-ink);
+	text-align: left;
 }
 
 .fc-meta-item__icon {
-	color: var(--fc-blue);
+	width: 18px;
+	height: 18px;
+	color: var(--fc-ink-muted);
 }
 
 /* Sticky Section Tabs */
@@ -1307,7 +1334,7 @@ p {
 .fc-accordion,
 .fc-list-card {
 	background: var(--fc-surface-alt);
-	border: 1px solid var(--fc-border);
+	border: 0;
 	border-radius: var(--fc-radius-md);
 	overflow: hidden;
 }
@@ -1319,19 +1346,19 @@ p {
 	justify-content: space-between;
 	gap: 12px;
 	min-height: 50px;
-	padding: 12px 18px;
+	padding: 13px 18px;
 	border: 0;
-	background: var(--fc-blue-soft);
+	background: var(--fc-surface-head);
 	color: var(--fc-ink);
 	font-family: var(--fc-font-heading);
-	font-size: 0.975rem;
+	font-size: 0.95rem;
 	font-weight: 700;
 	text-align: left;
 	cursor: pointer;
 }
 
 .fc-accordion__chevron {
-	color: var(--fc-blue);
+	color: var(--fc-ink-muted);
 	transition: transform 0.2s ease;
 }
 
@@ -1354,8 +1381,9 @@ p {
 	align-items: flex-start;
 	gap: 12px;
 	padding: 13px 18px;
-	border-top: 1px solid var(--fc-border);
+	border-top: 1px solid #edf0f5;
 	font-size: 0.9375rem;
+	color: var(--fc-ink);
 }
 
 .fc-list-card > .fc-list-card__items li:first-child {
@@ -1366,7 +1394,7 @@ p {
 	width: 18px;
 	height: 18px;
 	margin-top: 3px;
-	color: var(--fc-blue);
+	color: var(--fc-ink-muted);
 }
 
 /* Schedule Table */
@@ -1385,7 +1413,7 @@ p {
 }
 
 .fc-schedule-table th {
-	background: var(--fc-navy);
+	background: var(--fc-navy-table);
 	color: #ffffff;
 	font-family: var(--fc-font-heading);
 	font-weight: 600;
@@ -1418,7 +1446,6 @@ p {
 	border: 1px solid var(--fc-border);
 	border-radius: var(--fc-radius-lg);
 	padding: clamp(18px, 3vw, 24px);
-	box-shadow: var(--fc-shadow-card);
 	scroll-margin-top: calc(var(--fc-header-h) + 64px);
 }
 
@@ -1547,13 +1574,14 @@ p {
 }
 
 .fc-register-card__aside {
-	background: linear-gradient(180deg, #04152f 0%, #0d326d 60%, #1850a8 100%);
+	background: linear-gradient(180deg, #000d27 0%, #0d326d 60%, #1850a8 100%);
 	color: #ffffff;
-	padding: clamp(24px, 4vw, 36px);
+	padding: clamp(24px, 4vw, 36px) clamp(24px, 4vw, 36px) 0;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	gap: 24px;
+	gap: 20px;
+	overflow: hidden;
 }
 
 .fc-register-card__title {
@@ -1568,10 +1596,14 @@ p {
 	font-size: 0.95rem;
 }
 
+.fc-register-card__aside-media {
+	margin-inline: calc(clamp(24px, 4vw, 36px) * -1);
+}
+
 .fc-register-card__img {
 	width: 100%;
-	border-radius: var(--fc-radius-md);
 	object-fit: cover;
+	display: block;
 }
 
 .fc-register-card__placeholder {
@@ -1817,6 +1849,27 @@ p {
 	border-radius: 50%;
 }
 
+.fc-badge--asset {
+	padding: 0;
+	background: transparent;
+	overflow: hidden;
+}
+
+.fc-badge--asset.fc-badge--pill {
+	border-radius: var(--fc-radius-pill);
+	min-height: 0;
+}
+
+.fc-badge--asset.fc-badge--round {
+	border-radius: 50%;
+}
+
+.fc-badge__asset {
+	display: block;
+	height: 36px;
+	width: auto;
+}
+
 .fc-badge__img {
 	max-height: 26px;
 	width: auto;
@@ -2009,11 +2062,7 @@ p {
 	}
 
 	.fc-meta-strip__grid {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-
-	.fc-meta-item {
-		justify-content: center;
+		gap: 16px 56px;
 	}
 
 	.fc-field-row {
@@ -2057,11 +2106,6 @@ p {
 	.fc-detail-body__grid {
 		grid-template-columns: minmax(0, 1fr) 360px;
 		gap: 40px;
-	}
-
-	.fc-detail-sidebar {
-		position: sticky;
-		top: calc(var(--fc-header-h) + 68px);
 	}
 
 	.fc-register-card {

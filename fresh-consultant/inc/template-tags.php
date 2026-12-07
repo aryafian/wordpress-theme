@@ -26,14 +26,22 @@ function fc_logo( $context = 'header' ) {
 		return;
 	}
 
-	// Split "Fresh Consultant" into two lines like the brand mark; single words stay on one line.
-	$parts = preg_split( '/\s+/', trim( $name ), 2 );
+	if ( 'footer' === $context ) {
+		printf(
+			'<a class="fc-logo fc-logo--footer" href="%1$s" rel="home"><img class="fc-logo__img" src="%2$s" alt="%3$s" width="110" height="48"></a>',
+			esc_url( home_url( '/' ) ),
+			esc_url( FC_URI . '/assets/images/logo-white.png' ),
+			esc_attr( $name )
+		);
+		return;
+	}
+
 	printf(
-		'<a class="fc-logo fc-logo--%1$s fc-logo--text" href="%2$s" rel="home"><span class="fc-logo__top">%3$s</span>%4$s</a>',
-		esc_attr( $context ),
+		'<a class="fc-logo fc-logo--header" href="%1$s" rel="home"><img class="fc-logo__img fc-logo__img--dark" src="%2$s" alt="%4$s" width="110" height="52"><img class="fc-logo__img fc-logo__img--light" src="%3$s" alt="%4$s" width="110" height="48"></a>',
 		esc_url( home_url( '/' ) ),
-		esc_html( $parts[0] ),
-		isset( $parts[1] ) ? '<span class="fc-logo__bottom">' . esc_html( $parts[1] ) . '</span>' : ''
+		esc_url( FC_URI . '/assets/images/logo-blue.png' ),
+		esc_url( FC_URI . '/assets/images/logo-white.png' ),
+		esc_attr( $name )
 	);
 }
 
@@ -179,7 +187,7 @@ function fc_training_thumb( $post_id, $size = 'fc-card' ) {
 	if ( has_post_thumbnail( $post_id ) ) {
 		return get_the_post_thumbnail( $post_id, $size, array( 'class' => 'fc-thumb__img', 'alt' => '', 'loading' => 'lazy' ) );
 	}
-	return '<span class="fc-thumb__placeholder">' . fc_icon( 'helmet' ) . '</span>';
+	return '<img class="fc-thumb__img" src="' . esc_url( FC_URI . '/assets/images/training-k3.jpg' ) . '" alt="" loading="lazy" width="192" height="192">';
 }
 
 /**
@@ -222,6 +230,14 @@ function fc_badge( $key, $label, $shape ) {
 	if ( $id ) {
 		$img = wp_get_attachment_image( $id, 'medium', false, array( 'class' => 'fc-badge__img', 'alt' => $label ) );
 		return '<span class="fc-badge fc-badge--' . esc_attr( $shape ) . '">' . $img . '</span>';
+	}
+	$defaults = array(
+		'badge_registered' => 'badge-alpk3.png',
+		'badge_cert_1'     => 'badge-iso-1.png',
+		'badge_cert_2'     => 'badge-iso-2.png',
+	);
+	if ( isset( $defaults[ $key ] ) ) {
+		return '<span class="fc-badge fc-badge--' . esc_attr( $shape ) . ' fc-badge--asset"><img class="fc-badge__asset" src="' . esc_url( FC_URI . '/assets/images/' . $defaults[ $key ] ) . '" alt="' . esc_attr( $label ) . '" loading="lazy"></span>';
 	}
 	return '<span class="fc-badge fc-badge--' . esc_attr( $shape ) . ' fc-badge--text">' . esc_html( $label ) . '</span>';
 }

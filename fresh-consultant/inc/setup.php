@@ -45,7 +45,7 @@ add_action( 'after_setup_theme', 'fc_content_width', 0 );
 function fc_enqueue_assets() {
 	wp_enqueue_style(
 		'fc-fonts',
-		'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700&display=swap',
+		'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
 		array(),
 		null
 	);

@@ -32,9 +32,9 @@
 		}, 6000);
 	}
 
-	/* Sticky overlay header transition */
+	/* Sticky header: transparent at top on all pages, solid white on scroll */
 	const header = document.querySelector('[data-header]');
-	if (header && header.classList.contains('fc-header--overlay')) {
+	if (header) {
 		const onScroll = function () {
 			header.classList.toggle('is-scrolled', window.scrollY > 24);
 		};

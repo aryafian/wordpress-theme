@@ -86,10 +86,7 @@ while ( have_posts() ) :
 				<?php if ( has_post_thumbnail() ) : ?>
 					<?php the_post_thumbnail( 'fc-detail', array( 'class' => 'fc-detail-hero__img' ) ); ?>
 				<?php else : ?>
-					<div class="fc-detail-hero__placeholder">
-						<?php echo fc_icon( 'helmet' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						<span><?php esc_html_e( 'Foto pelatihan (atur di Featured Image)', 'fresh-consultant' ); ?></span>
-					</div>
+					<img class="fc-detail-hero__img" src="<?php echo esc_url( FC_URI . '/assets/images/training-k3.jpg' ); ?>" alt="<?php the_title_attribute(); ?>" width="800" height="584">
 				<?php endif; ?>
 			</div>
 		</div>

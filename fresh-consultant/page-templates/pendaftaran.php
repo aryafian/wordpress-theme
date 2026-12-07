@@ -29,10 +29,7 @@ $reg_sub   = fc_mod( 'register_subtitle' );
 					<?php if ( $reg_img ) : ?>
 						<?php echo wp_get_attachment_image( $reg_img, 'large', false, array( 'class' => 'fc-register-card__img', 'alt' => '' ) ); ?>
 					<?php else : ?>
-						<div class="fc-register-card__placeholder" aria-hidden="true">
-							<?php echo fc_icon( 'helmet' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-							<span><?php esc_html_e( 'Foto ilustrasi (atur di Customizer)', 'fresh-consultant' ); ?></span>
-						</div>
+						<img class="fc-register-card__img" src="<?php echo esc_url( FC_URI . '/assets/images/register-worker.png' ); ?>" alt="" width="250" height="245">
 					<?php endif; ?>
 				</div>
 			</div>

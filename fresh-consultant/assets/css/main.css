@@ -369,31 +369,52 @@ p {
 	position: relative;
 }
 
-.fc-nav__list > li > a {
+.fc-nav__list > li > a,
+.fc-nav__trigger {
 	display: inline-flex;
 	align-items: center;
-	gap: 4px;
+	gap: 6px;
 	padding: 10px 12px;
+	border: 0;
 	border-radius: var(--fc-radius-sm);
+	background: transparent;
 	font-size: 0.9375rem;
 	font-weight: 500;
 	color: var(--fc-ink);
 	text-decoration: none;
+	cursor: pointer;
 	transition: color 0.16s ease, background-color 0.16s ease;
 }
 
 .fc-nav__list > li > a:hover,
-.fc-nav__list > li.current-menu-item > a {
+.fc-nav__list > li.current-menu-item > a,
+.fc-nav__trigger:hover,
+.fc-nav__list > li.current-menu-item > .fc-nav__trigger,
+.fc-nav__list > li.is-open > .fc-nav__trigger {
 	color: var(--fc-blue);
 	background: var(--fc-blue-soft);
 }
 
-.fc-header--overlay:not(.is-scrolled) .fc-nav__list > li > a {
+.fc-nav__trigger-icon {
+	width: 16px;
+	height: 16px;
+	transition: transform 0.18s ease;
+}
+
+.fc-nav__trigger[aria-expanded='true'] .fc-nav__trigger-icon {
+	transform: rotate(180deg);
+}
+
+.fc-header--overlay:not(.is-scrolled) .fc-nav__list > li > a,
+.fc-header--overlay:not(.is-scrolled) .fc-nav__trigger {
 	color: #ffffff;
 }
 
 .fc-header--overlay:not(.is-scrolled) .fc-nav__list > li > a:hover,
-.fc-header--overlay:not(.is-scrolled) .fc-nav__list > li.current-menu-item > a {
+.fc-header--overlay:not(.is-scrolled) .fc-nav__list > li.current-menu-item > a,
+.fc-header--overlay:not(.is-scrolled) .fc-nav__trigger:hover,
+.fc-header--overlay:not(.is-scrolled) .fc-nav__list > li.current-menu-item > .fc-nav__trigger,
+.fc-header--overlay:not(.is-scrolled) .fc-nav__list > li.is-open > .fc-nav__trigger {
 	background: rgba(255, 255, 255, 0.16);
 	color: #ffffff;
 }
@@ -456,9 +477,7 @@ p {
 	z-index: 20;
 }
 
-.fc-nav__list .menu-item-has-children.is-open > .sub-menu,
-.fc-nav__list .menu-item-has-children:hover > .sub-menu,
-.fc-nav__list .menu-item-has-children:focus-within > .sub-menu {
+.fc-nav__list .menu-item-has-children.is-open > .sub-menu {
 	display: block;
 }
 
@@ -555,15 +574,26 @@ p {
 	padding-block: 12px;
 }
 
-.fc-drawer__list a {
+.fc-drawer__list a,
+.fc-drawer__list .fc-nav__trigger {
+	width: 100%;
 	display: flex;
 	align-items: center;
+	justify-content: space-between;
 	min-height: 44px;
 	padding: 8px 12px;
 	border-radius: var(--fc-radius-sm);
 	color: var(--fc-ink);
 	font-weight: 500;
 	text-decoration: none;
+}
+
+.fc-drawer__list .menu-item-has-children > .sub-menu {
+	display: none;
+}
+
+.fc-drawer__list .menu-item-has-children.is-open > .sub-menu {
+	display: block;
 }
 
 .fc-drawer__list a:hover,

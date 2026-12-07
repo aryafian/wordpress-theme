@@ -8,10 +8,15 @@
 get_header();
 while ( have_posts() ) :
 	the_post();
+	$hero_url = fc_hero_image_url();
 	?>
-	<section class="fc-page-header">
+	<section class="fc-hero fc-hero--has-image" style="--fc-hero-bg: url(<?php echo esc_url( $hero_url ); ?>);">
+		<div class="fc-hero__scrim" aria-hidden="true"></div>
 		<div class="fc-container">
-			<h1 class="fc-page-header__title"><?php the_title(); ?></h1>
+			<div class="fc-hero__content">
+				<p class="fc-hero__eyebrow"><?php echo esc_html( fc_mod( 'company_name' ) ); ?></p>
+				<h1 class="fc-hero__title"><?php the_title(); ?></h1>
+			</div>
 		</div>
 	</section>
 

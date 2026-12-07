@@ -12,8 +12,7 @@ $has_filter = fc_has_active_filters( $filters );
 $action_url = fc_listing_action_url();
 $base_url   = fc_listing_base_url( $filters );
 $sections   = fc_listing_sections( $filters );
-$hero_img   = absint( fc_mod( 'hero_image' ) );
-$hero_url   = $hero_img ? wp_get_attachment_image_url( $hero_img, 'full' ) : FC_URI . '/assets/images/hero-training.jpg';
+$hero_url   = fc_hero_image_url();
 
 $eyebrow = fc_mod( 'hero_eyebrow' );
 $heading = fc_mod( 'hero_title' );

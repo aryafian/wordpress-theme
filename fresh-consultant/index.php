@@ -6,23 +6,28 @@
  */
 
 get_header();
+$hero_url = fc_hero_image_url();
+$eyebrow  = is_category( 'aktivitas' ) ? __( 'Dokumentasi Kegiatan', 'fresh-consultant' ) : __( 'Wawasan & Informasi', 'fresh-consultant' );
 ?>
-<section class="fc-page-header">
+<section class="fc-hero fc-hero--has-image" style="--fc-hero-bg: url(<?php echo esc_url( $hero_url ); ?>);">
+	<div class="fc-hero__scrim" aria-hidden="true"></div>
 	<div class="fc-container">
-		<h1 class="fc-page-header__title">
-			<?php
-			if ( is_home() && ! is_front_page() ) {
-				single_post_title();
-			} elseif ( is_archive() ) {
-				the_archive_title();
-			} else {
-				esc_html_e( 'Artikel', 'fresh-consultant' );
-			}
-			?>
-		</h1>
-		<?php if ( is_archive() && get_the_archive_description() ) : ?>
-			<div class="fc-page-header__desc"><?php the_archive_description(); ?></div>
-		<?php endif; ?>
+		<div class="fc-hero__content">
+			<p class="fc-hero__eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
+			<h1 class="fc-hero__title">
+				<?php
+				if ( is_home() && ! is_front_page() ) {
+					single_post_title();
+				} elseif ( is_category() ) {
+					single_cat_title();
+				} elseif ( is_archive() ) {
+					the_archive_title();
+				} else {
+					esc_html_e( 'Artikel', 'fresh-consultant' );
+				}
+				?>
+			</h1>
+		</div>
 	</div>
 </section>
 

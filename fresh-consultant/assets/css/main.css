@@ -261,18 +261,29 @@ p {
 
 .fc-header--overlay {
 	position: fixed;
+	top: 0;
 	left: 0;
 	right: 0;
-	background: rgba(4, 21, 47, 0.28);
-	backdrop-filter: blur(8px);
+	background: transparent;
 	color: #ffffff;
+}
+
+.admin-bar .fc-header--overlay,
+.admin-bar .fc-header--solid {
+	top: 32px;
+}
+
+@media (max-width: 782px) {
+	.admin-bar .fc-header--overlay,
+	.admin-bar .fc-header--solid {
+		top: 46px;
+	}
 }
 
 .fc-header--overlay.is-scrolled {
 	background: #ffffff;
 	color: var(--fc-ink);
 	box-shadow: 0 2px 12px rgba(4, 21, 47, 0.08);
-	backdrop-filter: none;
 }
 
 .fc-header__inner {

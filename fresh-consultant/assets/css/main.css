@@ -661,6 +661,7 @@ p {
 }
 
 .fc-hero--ratio {
+	width: 100%;
 	display: flex;
 	align-items: center;
 	min-height: 280px;
@@ -675,8 +676,9 @@ p {
 
 @media (min-width: 768px) {
 	.fc-hero--ratio {
+		width: 100%;
 		aspect-ratio: 4 / 2;
-		max-height: 680px;
+		max-height: 720px;
 		padding-block: var(--fc-header-h) 36px;
 	}
 }

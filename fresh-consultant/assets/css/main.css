@@ -2252,19 +2252,24 @@ p {
 .fc-social {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: 8px;
 }
 
 .fc-social__link {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 40px;
-	height: 40px;
+	width: 34px;
+	height: 34px;
 	border-radius: 50%;
 	background: var(--fc-blue);
 	color: #ffffff;
 	transition: background-color 0.16s ease;
+}
+
+.fc-social__link .fc-icon {
+	width: 16px;
+	height: 16px;
 }
 
 .fc-social__link:hover {

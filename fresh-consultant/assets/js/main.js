@@ -207,9 +207,100 @@
 		});
 
 		listingForm.querySelectorAll('[data-auto-submit]').forEach(function (select) {
+			const wrap = select.closest('.fc-select-wrap');
+			if (wrap) {
+				wrap.classList.add('fc-dropdown');
+				select.classList.add('screen-reader-text');
+				select.tabIndex = -1;
+				const nativeChevron = wrap.querySelector('.fc-select-wrap__chevron');
+				if (nativeChevron) nativeChevron.remove();
+
+				const trigger = document.createElement('button');
+				trigger.type = 'button';
+				trigger.className = 'fc-dropdown__trigger';
+				trigger.setAttribute('aria-haspopup', 'listbox');
+				trigger.setAttribute('aria-expanded', 'false');
+
+				const labelSpan = document.createElement('span');
+				trigger.appendChild(labelSpan);
+				trigger.insertAdjacentHTML(
+					'beforeend',
+					'<svg class="fc-icon fc-dropdown__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+				);
+
+				const menu = document.createElement('ul');
+				menu.className = 'fc-dropdown__menu';
+				menu.setAttribute('role', 'listbox');
+
+				function syncDropdown() {
+					const selected = select.options[select.selectedIndex] || select.options[0];
+					labelSpan.textContent = selected ? selected.textContent.trim() : '';
+					const active = select.value !== '' && select.value !== 'terbaru';
+					trigger.classList.toggle('is-active', active);
+					menu.querySelectorAll('.fc-dropdown__option').forEach(function (optBtn) {
+						optBtn.setAttribute('aria-selected', String(optBtn.dataset.value === select.value));
+					});
+				}
+
+				Array.from(select.options).forEach(function (opt) {
+					const li = document.createElement('li');
+					const btn = document.createElement('button');
+					btn.type = 'button';
+					btn.className = 'fc-dropdown__option';
+					btn.setAttribute('role', 'option');
+					btn.dataset.value = opt.value;
+					btn.textContent = opt.textContent.trim();
+					btn.addEventListener('click', function () {
+						const changed = select.value !== opt.value;
+						select.value = opt.value;
+						syncDropdown();
+						wrap.classList.remove('is-open');
+						trigger.setAttribute('aria-expanded', 'false');
+						trigger.focus();
+						if (changed) select.dispatchEvent(new Event('change', { bubbles: true }));
+					});
+					li.appendChild(btn);
+					menu.appendChild(li);
+				});
+
+				trigger.addEventListener('click', function () {
+					const willOpen = !wrap.classList.contains('is-open');
+					listingForm.querySelectorAll('.fc-dropdown.is-open').forEach(function (other) {
+						other.classList.remove('is-open');
+						const otherBtn = other.querySelector('.fc-dropdown__trigger');
+						if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+					});
+					wrap.classList.toggle('is-open', willOpen);
+					trigger.setAttribute('aria-expanded', String(willOpen));
+				});
+
+				wrap.addEventListener('keydown', function (e) {
+					if (e.key === 'Escape' && wrap.classList.contains('is-open')) {
+						wrap.classList.remove('is-open');
+						trigger.setAttribute('aria-expanded', 'false');
+						trigger.focus();
+					}
+				});
+
+				wrap.append(trigger, menu);
+				select._syncDropdown = syncDropdown;
+				syncDropdown();
+			}
+
 			select.addEventListener('change', function () {
 				select.classList.toggle('is-active', select.value !== '' && select.value !== 'terbaru');
+				if (select._syncDropdown) select._syncDropdown();
 				loadListing(buildFormUrl(), true);
+			});
+		});
+
+		document.addEventListener('click', function (e) {
+			listingForm.querySelectorAll('.fc-dropdown.is-open').forEach(function (dd) {
+				if (!dd.contains(e.target)) {
+					dd.classList.remove('is-open');
+					const btn = dd.querySelector('.fc-dropdown__trigger');
+					if (btn) btn.setAttribute('aria-expanded', 'false');
+				}
 			});
 		});
 
@@ -233,6 +324,7 @@
 				listingForm.querySelectorAll('.fc-select').forEach(function (s) {
 					s.value = s.name === 'urut' ? 'terbaru' : '';
 					s.classList.remove('is-active');
+					if (s._syncDropdown) s._syncDropdown();
 				});
 				const input = listingForm.querySelector('input[name="cari"]');
 				if (input) input.value = '';

@@ -10,7 +10,7 @@
 	--fc-ink-on-dark: #ffffff;
 	--fc-ink-on-dark-muted: #cbd5e1;
 	--fc-border: #d8e1ee;
-	--fc-border-control: #7c8aa0;
+	--fc-border-control: rgba(17, 24, 39, 0.16);
 	--fc-error: #b91c1c;
 	--fc-error-bg: #fef2f2;
 	--fc-success: #15803d;
@@ -677,10 +677,17 @@ p {
 	width: 100%;
 	min-height: 46px;
 	padding: 10px 16px 10px 44px;
-	border: 1.5px solid var(--fc-border-control);
+	border: 1px solid var(--fc-border-control);
 	border-radius: var(--fc-radius-pill);
 	background: #ffffff;
 	color: var(--fc-ink);
+	transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.fc-search-field input:focus {
+	border-color: var(--fc-ink);
+	box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.12);
+	outline: none;
 }
 
 .fc-search-field input::placeholder,
@@ -711,12 +718,19 @@ p {
 	min-height: 44px;
 	max-width: 100%;
 	padding: 8px 36px 8px 16px;
-	border: 1.5px solid var(--fc-border-control);
+	border: 1px solid var(--fc-border-control);
 	border-radius: var(--fc-radius-pill);
 	background: #ffffff;
 	color: var(--fc-ink);
 	font-size: 0.9rem;
 	cursor: pointer;
+	transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.fc-select:focus {
+	border-color: var(--fc-ink);
+	box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.12);
+	outline: none;
 }
 
 .fc-select.is-active {
@@ -1339,7 +1353,7 @@ p {
 	width: 100%;
 	min-height: 44px;
 	padding: 10px 14px;
-	border: 1.5px solid var(--fc-border-control);
+	border: 1px solid var(--fc-border-control);
 	border-radius: var(--fc-radius-pill);
 	background: #ffffff;
 	color: var(--fc-ink);
@@ -1359,8 +1373,8 @@ p {
 }
 
 .fc-input:focus {
-	border-color: var(--fc-blue);
-	box-shadow: 0 0 0 3px rgba(24, 80, 168, 0.16);
+	border-color: var(--fc-ink);
+	box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.12);
 	outline: none;
 }
 

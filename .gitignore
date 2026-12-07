@@ -1,0 +1,8 @@
+# Local WordPress data (docker volumes are named, but keep stray dumps out)
+*.sql
+*.log
+.env
+node_modules/
+.DS_Store
+Thumbs.db
+/dist/

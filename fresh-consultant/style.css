@@ -1,0 +1,15 @@
+/*
+Theme Name: Fresh Consultant
+Theme URI: https://github.com/aryafian/tes-tema-wordpress
+Author: Arya Fian
+Description: Tema WordPress untuk katalog dan pendaftaran program pelatihan PT Fresh Galang Mandiri. Berisi halaman daftar pelatihan dengan filter, halaman detail pelatihan, dan form pendaftaran bertahap.
+Version: 1.0.0
+Requires at least: 6.2
+Tested up to: 6.8
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: fresh-consultant
+*/
+
+/* Semua gaya ada di assets/css/main.css. File ini hanya berisi header tema. */

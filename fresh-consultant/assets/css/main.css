@@ -856,6 +856,28 @@ p {
 	font-weight: 600;
 }
 
+.fc-select-wrap--full.fc-dropdown .fc-dropdown__trigger {
+	width: 100%;
+	justify-content: space-between;
+	padding: 10px 14px;
+	font-size: 0.9375rem;
+	font-weight: 400;
+}
+
+.fc-select-wrap--full.fc-dropdown .fc-dropdown__trigger.is-placeholder {
+	color: var(--fc-ink-muted);
+}
+
+.fc-select-wrap--full.fc-dropdown .fc-dropdown__trigger[aria-invalid='true'] {
+	border-color: var(--fc-error);
+	background: var(--fc-error-bg);
+}
+
+.fc-select-wrap--full.fc-dropdown .fc-dropdown__menu {
+	width: 100%;
+	max-width: none;
+}
+
 .fc-select.is-active {
 	border-color: var(--fc-blue);
 	background: var(--fc-blue-soft);

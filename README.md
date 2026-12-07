@@ -2,14 +2,18 @@
 
 Tema WordPress kustom untuk katalog dan pendaftaran program pelatihan **PT Fresh Galang Mandiri (Fresh Consultant)**, dikerjakan sebagai bagian dari tes tahap pertama Fullstack Website Developer PT Arena Wisata Mandiri.
 
-Tema ini mencakup tiga halaman utama sesuai desain referensi serta seluruh template standar WordPress:
+Tema ini mencakup halaman utama perusahaan dan tiga halaman inti sesuai desain referensi serta seluruh template standar WordPress:
 
-1. **Halaman Daftar Pelatihan (`front-page.php`, `archive-pelatihan.php`, `taxonomy.php`)**
-   Hero dengan navigasi overlay, pencarian kata kunci, 5 filter (Kategori, Metode, Sertifikasi, Lokasi, Urutan), pembagian bagian *Sertifikasi* dan *Non Sertifikasi*, paginasi per bagian, serta pembaruan hasil berbasis `fetch()` dengan status loading, kosong, dan error.
-2. **Halaman Detail Pelatihan (`single-pelatihan.php`)**
-   Ringkasan pelatihan, meta strip (penyelenggara, tanggal/durasi, lokasi), tab navigasi sticky dengan scrollspy, akordeon modul kurikulum, daftar persyaratan, fasilitas, metode pelatihan, tabel jadwal tersedia, formulir pendaftaran sticky di sidebar, dan daftar 3 pelatihan terkait.
-3. **Halaman Pendaftaran Bertahap (`page-templates/pendaftaran.php`)**
-   Formulir 3 langkah (*Kebutuhan Pelatihan*, *Data Kontak*, *Detail Pelaksanaan*) dengan progress bar, validasi per langkah di sisi klien dan server, notifikasi sukses/gagal (inline alert + toast), serta dukungan fallback tanpa JavaScript lewat `admin-post.php`.
+1. **Halaman Beranda (`front-page.php`)**
+   Hero banner perusahaan 4:2 dengan header transparan di puncak halaman, ringkasan layanan *Program Sertifikasi* dan *Program Non Sertifikasi*, 6 program pelatihan terbaru, artikel terbaru, serta CTA pendaftaran.
+2. **Halaman Daftar Pelatihan (`archive-pelatihan.php`, `taxonomy.php`, `template-parts/training-listing.php`)**
+   Dapat diakses melalui dropdown **Pelatihan** (*Semua Pelatihan*, *Sertifikasi*, *Non Sertifikasi*) di `/pelatihan/`. Dilengkapi hero 4:2, pencarian kata kunci, 5 filter dropdown kustom (Kategori, Metode, Sertifikasi, Lokasi, Urutan), bagian *Sertifikasi* dan *Non Sertifikasi*, paginasi per bagian, serta pembaruan hasil berbasis `fetch()` dengan status loading, kosong, dan error.
+3. **Halaman Detail Pelatihan (`single-pelatihan.php`)**
+   Ringkasan pelatihan, meta strip rata kiri sejajar horizontal (penyelenggara, tanggal/durasi, lokasi), tab navigasi sticky dengan scrollspy, akordeon modul kurikulum, daftar persyaratan, fasilitas, metode pelatihan, tabel jadwal tersedia (reflow menjadi kartu di layar sempit), formulir pendaftaran di sidebar, dan daftar 3 pelatihan terkait.
+4. **Halaman Pendaftaran Bertahap (`page-templates/pendaftaran.php`)**
+   Formulir 3 langkah (*Kebutuhan Pelatihan*, *Data Kontak*, *Detail Pelaksanaan*) dengan progress bar, validasi `on-blur` + *real-time* + saat submit di sisi klien dan server, notifikasi sukses/gagal (inline alert berikon + toast notification animasi), serta dukungan fallback tanpa JavaScript lewat `admin-post.php`.
+5. **Halaman Tentang Kami, Artikel, Aktivitas, dan Kontak (`page.php`, `index.php`)**
+   Dilengkapi hero banner 4:2 (`1600×800`), header transparan di top halaman, dan layout responsif.
 
 ## Struktur Proyek
 
@@ -44,6 +48,7 @@ Tema ini mencakup tiga halaman utama sesuai desain referensi serta seluruh templ
     │   └── demo-content.php      # Seeder otomatis 20 contoh pelatihan & halaman inti
     └── assets/
         ├── css/main.css
+        ├── images/               # Logo, lencana ALPK3/ISO, foto pelatihan, banner hero 4:2
         └── js/main.js
 ```
 
@@ -81,7 +86,7 @@ Prasyarat: Docker Desktop terpasang dan berjalan.
 
 - **Pelatihan**: Tambah atau ubah program di menu **Pelatihan**. Gunakan meta box *Detail Pelatihan* untuk mengisi penyelenggara, tanggal mulai, durasi, info singkat, modul (`# Judul Kelompok` diikuti baris materi), persyaratan, fasilitas, metode, dan jadwal (`Tanggal | Waktu | Lokasi`).
 - **Pendaftaran Masuk**: Semua kiriman dari formulir halaman detail maupun formulir 3 langkah tersimpan sebagai entri privat di menu **Pendaftaran** (tidak dapat diakses publik maupun lewat REST API).
-- **Tampilan & Aset Gambar**: Logo, foto latar hero, foto ilustrasi pendaftaran, logo legalitas footer (ALPK3/ISO), informasi kontak, dan tautan media sosial dapat diubah di **Appearance > Customize > Pengaturan Fresh Consultant** (serta **Site Identity** untuk logo utama). Selama gambar belum diunggah, tema menampilkan placeholder jujur dan logo teks agar tata letak tetap rapi tanpa memakai gambar yang tidak berizin.
+- **Tampilan & Aset Gambar**: Logo, foto latar hero, foto ilustrasi pendaftaran, logo legalitas footer (ALPK3/ISO), informasi kontak, dan tautan media sosial (LinkedIn, Instagram, Facebook, YouTube, TikTok) dapat diubah di **Appearance > Customize > Pengaturan Fresh Consultant** (serta **Site Identity** untuk logo utama). Tema sudah menyertakan aset bawaan di `assets/images/` agar langsung tampil rapi setelah aktivasi.
 
 ## Penjelasan Penggunaan AI
 
@@ -98,4 +103,5 @@ Sesuai ketentuan tes, berikut rincian bagian yang dibantu AI dan bagian yang dip
 - **Keamanan header email & privasi pendaftar (`inc/registration.php`, `inc/post-types.php`)**: Memastikan CPT `fc_pendaftaran` berstatus `private` dan `show_in_rest => false` (diverifikasi `/wp-json/wp/v2/fc_pendaftaran` mengembalikan HTTP 404), membersihkan karakter khusus RFC 5322 pada header `Reply-To`, serta menambahkan rate limiting per IP berbasis `REMOTE_ADDR` dan honeypot anti-spam.
 - **Format tautan WhatsApp di admin**: Memperbaiki konversi nomor lokal `08xx` menjadi `628xx` saat membuat tautan `wa.me` di tampilan detail pendaftar WP Admin.
 - **Kontras warna WCAG AA dan aksesibilitas**: Menguji seluruh pasangan warna teks terhadap latar belakang menggunakan skrip pemeriksa rasio kontras WCAG 2.x (seluruh teks normal > 4.5:1, batas kontrol input 3.5:1), mengganti teks abu-abu terlalu tipis dengan `#4B5563` (7.56:1 di atas putih), menambahkan tombol menu berlabel *Menu* untuk layar kecil, serta memastikan fokus keyboard dan penutupan dialog dengan tombol `Escape`.
-- **Pengujian langsung pada WordPress Docker**: Menjalankan seluruh halaman di `http://localhost:8080`, memeriksa ketiadaan error/warning PHP, menguji endpoint AJAX (nonce tidak valid -> 403, validasi gagal -> 422, pendaftaran detail & kebutuhan -> 200 tersimpan di database, honeypot -> 200 tidak tersimpan), serta memeriksa hasil tangkapan layar desktop dan tablet.
+- **Perbaikan bug double-encoding paginasi & optimasi query**: Menghapus `rawurlencode()` ganda sebelum `add_query_arg()` di `inc/training-query.php`, menambahkan `static` cache pada `fc_menu_fallback()` / `fc_cta_url()` agar tidak mengulang query yang sama 3 kali per halaman, serta menambahkan `no_found_rows => true` pada query non-paginasi.
+- **Penyesuaian desain, responsivitas gambar, dan interaksi**: Memastikan hero 4:2 `width: 100%` (full-bleed pada layar `1920px+`), menyamakan font **Plus Jakarta Sans** dan warna panel detail sesuai desain, membatasi ukuran gambar di tablet/mobile agar tidak mendominasi layar, menambahkan reflow kartu tabel jadwal di mobile, efek transisi halaman & scroll-reveal (menghormati `prefers-reduced-motion`), serta validasi `on-blur` + notifikasi sukses/gagal berikon.

@@ -226,8 +226,9 @@ function fc_notify_registration( $post_id, array $data ) {
 	/* translators: 1: site name, 2: registrant name. */
 	$subject = sprintf( __( '[%1$s] Pendaftaran baru dari %2$s', 'fresh-consultant' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), $data['nama'] );
 
-	// Name and email are already single-line and validated, so the header cannot be split.
-	$headers = array( 'Reply-To: ' . $data['nama'] . ' <' . $data['email'] . '>' );
+	// Strip RFC 5322 specials from the display name alongside single-line sanitization.
+	$safe_name = trim( preg_replace( '/[\r\n<>",;]+/', '', $data['nama'] ) );
+	$headers   = array( 'Reply-To: ' . ( $safe_name ? $safe_name . ' <' . $data['email'] . '>' : $data['email'] ) );
 
 	return wp_mail( $to, $subject, implode( "\n", $lines ), $headers );
 }

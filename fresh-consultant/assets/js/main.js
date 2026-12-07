@@ -165,11 +165,25 @@
 				}
 			} catch (err) {
 				if (err.name === 'AbortError') return;
-				resultsEl.innerHTML =
-					'<div class="fc-container" style="padding-block:32px"><div class="fc-empty-state">' +
-					'<p class="fc-empty-state__title">' + (i18n.loadError || 'Daftar pelatihan gagal dimuat.') + '</p>' +
-					'<a class="fc-btn fc-btn--outline" href="' + url + '">' + (i18n.retry || 'Muat ulang halaman') + '</a>' +
-					'</div></div>';
+				const wrap = document.createElement('div');
+				wrap.className = 'fc-container';
+				wrap.style.paddingBlock = '32px';
+
+				const box = document.createElement('div');
+				box.className = 'fc-empty-state';
+
+				const title = document.createElement('p');
+				title.className = 'fc-empty-state__title';
+				title.textContent = i18n.loadError || 'Daftar pelatihan gagal dimuat.';
+
+				const retry = document.createElement('a');
+				retry.className = 'fc-btn fc-btn--outline';
+				retry.href = url;
+				retry.textContent = i18n.retry || 'Muat ulang halaman';
+
+				box.append(title, retry);
+				wrap.appendChild(box);
+				resultsEl.replaceChildren(wrap);
 			} finally {
 				resultsEl.classList.remove('is-loading');
 			}

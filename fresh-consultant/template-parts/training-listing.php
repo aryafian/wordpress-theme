@@ -33,11 +33,13 @@ $filter_selects = array(
 
 <section class="fc-hero <?php echo $hero_url ? 'fc-hero--has-image' : ''; ?>"<?php echo $hero_url ? ' style="--fc-hero-bg: url(' . esc_url( $hero_url ) . ');"' : ''; ?>>
 	<div class="fc-hero__scrim" aria-hidden="true"></div>
-	<div class="fc-container fc-hero__content">
-		<?php if ( $eyebrow ) : ?>
-			<p class="fc-hero__eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
-		<?php endif; ?>
-		<h1 class="fc-hero__title"><?php echo esc_html( $heading ); ?></h1>
+	<div class="fc-container">
+		<div class="fc-hero__content">
+			<?php if ( $eyebrow ) : ?>
+				<p class="fc-hero__eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
+			<?php endif; ?>
+			<h1 class="fc-hero__title"><?php echo esc_html( $heading ); ?></h1>
+		</div>
 	</div>
 </section>
 

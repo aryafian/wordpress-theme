@@ -33,7 +33,7 @@ services:
       - wp_data:/var/www/html
       - ./fresh-consultant:/var/www/html/wp-content/themes/fresh-consultant
 
-  # One-shot helper: docker compose run --rm wpcli <command>
+  # One-shot helper: docker compose --profile tools run --rm wpcli wp <command>
   wpcli:
     image: wordpress:cli-php8.3
     profiles: ["tools"]

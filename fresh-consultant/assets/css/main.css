@@ -610,7 +610,7 @@ p {
 .fc-hero__content {
 	position: relative;
 	z-index: 1;
-	max-width: 680px;
+	max-width: 640px;
 }
 
 .fc-hero__eyebrow {
@@ -698,6 +698,7 @@ p {
 .fc-select {
 	appearance: none;
 	min-height: 44px;
+	max-width: 100%;
 	padding: 8px 36px 8px 16px;
 	border: 1.5px solid var(--fc-border-control);
 	border-radius: var(--fc-radius-pill);

@@ -49,6 +49,7 @@ while ( have_posts() ) :
 		'post_type'      => 'pelatihan',
 		'post_status'    => 'publish',
 		'posts_per_page' => 3,
+		'no_found_rows'  => true,
 		'post__not_in'   => array( $post_id ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
 	);
 	if ( $jenis_terms && ! is_wp_error( $jenis_terms ) ) {

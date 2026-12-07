@@ -68,19 +68,30 @@ function fc_registration_url() {
  * Header CTA target: chosen page, else the registration page, else the contact page.
  */
 function fc_cta_url() {
+	static $url = null;
+	if ( null !== $url ) {
+		return $url;
+	}
 	$page_id = absint( fc_mod( 'cta_page' ) );
 	if ( $page_id && 'publish' === get_post_status( $page_id ) ) {
-		return get_permalink( $page_id );
+		$url = get_permalink( $page_id );
+		return $url;
 	}
 	if ( fc_registration_url() ) {
-		return fc_registration_url();
+		$url = fc_registration_url();
+		return $url;
 	}
 	$contact = get_page_by_path( 'kontak' );
-	return $contact ? get_permalink( $contact ) : '';
+	$url     = $contact ? get_permalink( $contact ) : '';
+	return $url;
 }
 
 function fc_training_archive_url() {
-	return get_post_type_archive_link( 'pelatihan' );
+	static $url = null;
+	if ( null === $url ) {
+		$url = get_post_type_archive_link( 'pelatihan' );
+	}
+	return $url;
 }
 
 /**
@@ -89,35 +100,40 @@ function fc_training_archive_url() {
  * @param array $args wp_nav_menu args.
  */
 function fc_menu_fallback( $args ) {
-	$items   = array();
-	$items[] = array( __( 'Beranda', 'fresh-consultant' ), home_url( '/' ), is_front_page(), array() );
+	static $items = null;
 
-	$about = get_page_by_path( 'tentang-kami' );
-	if ( $about ) {
-		$items[] = array( get_the_title( $about ), get_permalink( $about ), is_page( $about->ID ), array() );
-	}
+	// Cache resolved pages and terms once per request (menu fallback runs for desktop, drawer, and footer).
+	if ( null === $items ) {
+		$items   = array();
+		$items[] = array( __( 'Beranda', 'fresh-consultant' ), home_url( '/' ), is_front_page(), array() );
 
-	$children = array();
-	foreach ( get_terms( array( 'taxonomy' => 'jenis_sertifikasi', 'hide_empty' => false ) ) as $term ) {
-		if ( ! is_wp_error( $term ) ) {
-			$children[] = array( $term->name, add_query_arg( 'jenis', $term->slug, fc_training_archive_url() ) . '#' . $term->slug );
+		$about = get_page_by_path( 'tentang-kami' );
+		if ( $about ) {
+			$items[] = array( get_the_title( $about ), get_permalink( $about ), is_page( $about->ID ), array() );
 		}
-	}
-	$items[] = array( __( 'Pelatihan', 'fresh-consultant' ), fc_training_archive_url(), is_post_type_archive( 'pelatihan' ) || is_singular( 'pelatihan' ) || is_tax(), $children );
 
-	$posts_page = (int) get_option( 'page_for_posts' );
-	if ( $posts_page ) {
-		$items[] = array( get_the_title( $posts_page ), get_permalink( $posts_page ), is_home() || is_singular( 'post' ), array() );
-	}
+		$children = array();
+		foreach ( get_terms( array( 'taxonomy' => 'jenis_sertifikasi', 'hide_empty' => false ) ) as $term ) {
+			if ( ! is_wp_error( $term ) ) {
+				$children[] = array( $term->name, add_query_arg( 'jenis', $term->slug, fc_training_archive_url() ) . '#' . $term->slug );
+			}
+		}
+		$items[] = array( __( 'Pelatihan', 'fresh-consultant' ), fc_training_archive_url(), is_post_type_archive( 'pelatihan' ) || is_singular( 'pelatihan' ) || is_tax(), $children );
 
-	$activity = get_category_by_slug( 'aktivitas' );
-	if ( $activity ) {
-		$items[] = array( $activity->name, get_category_link( $activity ), is_category( $activity->term_id ), array() );
-	}
+		$posts_page = (int) get_option( 'page_for_posts' );
+		if ( $posts_page ) {
+			$items[] = array( get_the_title( $posts_page ), get_permalink( $posts_page ), is_home() || is_singular( 'post' ), array() );
+		}
 
-	$contact = get_page_by_path( 'kontak' );
-	if ( $contact ) {
-		$items[] = array( get_the_title( $contact ), get_permalink( $contact ), is_page( $contact->ID ), array() );
+		$activity = get_category_by_slug( 'aktivitas' );
+		if ( $activity ) {
+			$items[] = array( $activity->name, get_category_link( $activity ), is_category( $activity->term_id ), array() );
+		}
+
+		$contact = get_page_by_path( 'kontak' );
+		if ( $contact ) {
+			$items[] = array( get_the_title( $contact ), get_permalink( $contact ), is_page( $contact->ID ), array() );
+		}
 	}
 
 	$is_footer = isset( $args['theme_location'] ) && 'footer' === $args['theme_location'];

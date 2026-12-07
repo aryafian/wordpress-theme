@@ -35,8 +35,13 @@
 	/* Sticky header: transparent at top on all pages, solid white on scroll */
 	const header = document.querySelector('[data-header]');
 	if (header) {
+		let lastScrolled = null;
 		const onScroll = function () {
-			header.classList.toggle('is-scrolled', window.scrollY > 24);
+			const scrolled = window.scrollY > 24;
+			if (scrolled !== lastScrolled) {
+				lastScrolled = scrolled;
+				header.classList.toggle('is-scrolled', scrolled);
+			}
 		};
 		onScroll();
 		window.addEventListener('scroll', onScroll, { passive: true });
@@ -477,7 +482,7 @@
 	function validateScope(form, scope) {
 		let firstBad = null;
 		scope.querySelectorAll('input, select, textarea').forEach(function (field) {
-			if (!field.name || field.type === 'hidden') return;
+			if (!field.name || field.type === 'hidden' || field.name === 'fc_website') return;
 			const msg = validateField(field);
 			setFieldError(form, field.name, msg);
 			if (msg && !firstBad) firstBad = field;

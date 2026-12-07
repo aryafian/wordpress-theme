@@ -89,7 +89,8 @@ function fc_listing_base_url( $filters ) {
 		if ( '' === $value || ( 'urut' === $key && 'terbaru' === $value ) ) {
 			continue;
 		}
-		$args[ $key ] = rawurlencode( $value );
+		// add_query_arg() URL-encodes values; pre-encoding here would double-encode spaces on pagination links.
+		$args[ $key ] = $value;
 	}
 	return add_query_arg( $args, fc_listing_action_url() );
 }

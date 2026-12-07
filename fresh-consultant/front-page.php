@@ -17,14 +17,18 @@ $featured = new WP_Query(
 		'post_type'      => 'pelatihan',
 		'post_status'    => 'publish',
 		'posts_per_page' => 6,
+		'no_found_rows'  => true,
 	)
 );
 
 $latest_posts = new WP_Query(
 	array(
-		'post_type'      => 'post',
-		'post_status'    => 'publish',
-		'posts_per_page' => 3,
+		'post_type'              => 'post',
+		'post_status'            => 'publish',
+		'posts_per_page'         => 3,
+		'no_found_rows'          => true,
+		'update_post_meta_cache' => false,
+		'update_post_term_cache' => false,
 	)
 );
 ?>
